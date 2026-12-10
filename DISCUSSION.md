@@ -34,6 +34,7 @@ The spec recommends a second independent chain for high-value content.
 
 - This repo is `time-hash-trustless` to avoid confusion with `BlythexPP/CronoHash`, a different project (a quantum-secure hashing algorithm). The layer itself is still called **CronoHash** inside the spec.
 - Is `time-hash-trustless` the right repo name, or should the repo be named after the layer despite the collision?
+- Update 2026-12-09: answered — repo renamed to `cronohash` (GitHub rename + English title/description), keeping the note above as the reason the old name was chosen.
 
 ## 6. Proof of concept for §8
 

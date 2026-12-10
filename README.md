@@ -1,4 +1,4 @@
-# time-hash-trustless
+# CronoHash — Trustless Bilateral Hash-Time Binding
 
 **Português:** [README.pt-BR.md](README.pt-BR.md) · **Spec:** [CRONOHASH.md](CRONOHASH.md) · **Spec PT-BR:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md) · **Discussion:** [DISCUSSION.md](DISCUSSION.md)
 

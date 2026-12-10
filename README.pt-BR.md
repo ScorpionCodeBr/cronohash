@@ -1,4 +1,4 @@
-# time-hash-trustless
+# CronoHash — Vínculo Hash-Tempo
 
 **English:** [README.md](README.md) · **Especificação:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md) · **Spec EN:** [CRONOHASH.md](CRONOHASH.md) · **Discussão:** [DISCUSSION.md](DISCUSSION.md)
 

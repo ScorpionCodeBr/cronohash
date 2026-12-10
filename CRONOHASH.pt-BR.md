@@ -1,6 +1,6 @@
 # CronoHash — Vínculo Hash-Tempo
 
-**Repo avulso de discussão: `time-hash-trustless`. English:** [CRONOHASH.md](CRONOHASH.md)
+**Repo avulso de discussão: `cronohash`. English:** [CRONOHASH.md](CRONOHASH.md)
 
 > Esta especificação é a camada reutilizável do [E-mail Forense](https://github.com/ScorpionCodeBr/forensic-email) (`HASH_TIME_BINDING.md`), copiada para cá para que o vínculo de tempo possa ser discutido por conta própria. O E-mail Forense continua sendo a primeira aplicação. Commit de origem: `4d8a341`, Rodada 5, 2026-12-09.
 

@@ -1,6 +1,6 @@
 # CronoHash — Hash-Time Binding
 
-**Standalone discussion repo: `time-hash-trustless`. Português:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md)
+**Standalone discussion repo: `cronohash`. Português:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md)
 
 > This spec is the reusable layer of [Forensic Email](https://github.com/ScorpionCodeBr/forensic-email) (`HASH_TIME_BINDING.md`), copied here so the time-binding can be discussed on its own. Forensic Email remains the first application. Origin commit: `4d8a341`, Round 5, 2026-12-09.
 
