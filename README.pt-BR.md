@@ -32,5 +32,3 @@ Este repo existe para que o vínculo de tempo em si possa ser discutido por cont
 - Especificação: escrita, EN + PT-BR, em [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md)
 - PoC do §8: ainda não implementada
 - Perguntas abertas: ver [DISCUSSION.md](DISCUSSION.md) — `G_max`, fonte do frescor, segunda cadeia, tratamento de reorg
-
-Por favor, discuta nas Issues. Sem dados pessoais nas issues, por favor.

@@ -1,6 +1,6 @@
 # Discussion — open questions
 
-This repo is for discussion. Please open an Issue for each question, in English or Portuguese. No personal data in issues, please.
+This repo is for discussion. Please open an Issue for each question, in English or Portuguese.
 
 ## 1. `G_max` — how narrow should the window be?
 

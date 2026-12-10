@@ -32,5 +32,3 @@ This repo exists so the time-binding itself can be discussed on its own, without
 - Spec: written, EN + PT-BR, in [CRONOHASH.md](CRONOHASH.md)
 - PoC for §8: not yet implemented
 - Open questions: see [DISCUSSION.md](DISCUSSION.md) — `G_max`, freshness source, second chain, reorg handling
-
-Please discuss in Issues. No personal data in issues, please.
