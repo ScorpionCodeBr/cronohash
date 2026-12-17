@@ -1,141 +1,43 @@
-# CronoHash — Vínculo Hash-Tempo
+# CronoHash — a especificação mudou de lugar (esta cópia foi retirada)
 
-**Repo avulso de discussão: `cronohash`. English:** [CRONOHASH.md](CRONOHASH.md)
+**English:** [CRONOHASH.md](CRONOHASH.md)
 
-> Esta especificação é a camada reutilizável do [E-mail Forense](https://github.com/ScorpionCodeBr/forensic-email) (`HASH_TIME_BINDING.md`), copiada para cá para que o vínculo de tempo possa ser discutido por conta própria. O E-mail Forense continua sendo a primeira aplicação. Commit de origem: `4d8a341`, Rodada 5, 2026-12-09.
+A especificação normativa está, e sempre esteve, no repositório principal:
+**[`HASH_TIME_BINDING.md` em ScorpionCodeBr/forensic-email](https://github.com/ScorpionCodeBr/forensic-email/blob/main/HASH_TIME_BINDING.md)**
+(§8 para a forma de emissão, com versão em português ao lado), com `ARCHITECTURE.md` e
+a implementação de referência junto. Em caso de qualquer divergência, é aquele
+repositório quem manda. Para um resumo atual, veja [README.pt-BR.md](README.pt-BR.md).
 
-> **Nome — CronoHash.** *Crono* (tempo, da timechain) + *Hash* (o conteúdo). CronoHash é o nome curto e memorável desta camada, em inglês e em português. Seu nome técnico completo continua sendo **Vínculo Hash-Tempo / Hash-Time Binding**. Não confundir com um quebra-cabeça de time-lock: um CronoHash não atrasa a abertura, ele vincula um hash a um tempo.
+## Por que a cópia que vivia aqui foi retirada
 
-## 1. O que é
+Este arquivo guardava uma cópia da especificação tirada na Rodada 5 (2026-12-09) e
+deixada congelada enquanto o repositório principal seguia andando. Uma auditoria externa
+a encontrou contradizendo a especificação atual em sete regras. Em vez de ressincronizar
+uma segunda cópia — que apodreceria de novo do mesmo jeito —, a cópia foi removida, para
+que ninguém copie regras velhas para dentro de uma implementação. O texto antigo continua
+no histórico do git deste repositório, para rastreabilidade; é história, não especificação.
 
-**CronoHash (Vínculo Hash-Tempo)** é a camada com nome próprio deste projeto que funde duas coisas numa só prova:
+As sete contradições, brevemente:
 
-1. um **hash criptográfico com sal** de um conteúdo, e
-2. uma **âncora em timechain pública** desse hash.
+1. **"Trustless"** no título e no §8.4. A especificação atual rejeita a palavra de
+   propósito: o desenho minimiza confiança, e as premissas que restam são nomeadas.
+2. **Intervalo a partir de zero**: `0 ≤ h_A − h_F ≤ G_max`. Atual:
+   `1 ≤ h_A − h_F ≤ G_max` — uma âncora no mesmo bloco não pode ser emitida honestamente.
+3. **Janela de "minutos a cerca de uma hora".** Referência atual: cerca de uma a duas
+   horas, porque `F` é o tempo mediano passado, que atrasa cerca de uma hora em relação
+   ao tempo real.
+4. **Um tempo de âncora `A` genérico.** Atual: `A = MTP(h_A + K_A)`, referência
+   `K_A` = 6, mais um teto publicado de largura `W_max = 10800 + 600·gap` segundos.
+5. **"O sal impede ataques de dicionário"**, sem qualificação. Refutado para quem detém o
+   sal (revisão adversarial C3, medida): o sal não é secreto, e conteúdo curto e
+   previsível é recuperável por quem o detém.
+6. **"§8 ainda não implementada"**, com uma contagem velha de testes. O §8 foi desde então
+   implementado e testado no repositório principal — em laboratório regtest e sobre
+   cabeçalhos reais congelados, nunca ancorado ao vivo. Contagens pertencem àquele lugar,
+   não a uma cópia.
+7. **A regra velha de um lado só** ("falso se, e somente se, `S > A`"). Atual: `S ≤ A`
+   significa só *não contradito*, e `S > A` contra um carimbo bruto escolhido pelo
+   minerador pode rejeitar falsamente uma alegação honesta.
 
-Na sua forma básica, ela responde a uma pergunta, e só a uma pergunta: **este conteúdo exato existia no máximo até este momento público?**
-
-Na sua forma de emissão (§8, a janela de emissão do CronoHash), ela responde a uma pergunta mais forte para comunicações e registros como e-mails e certidões: **este conteúdo exato foi emitido dentro desta janela pública estreita de tempo?** Essa forma mais forte é o sentido do nome: um CronoHash não é só um hash carimbado, é um hash vinculado ao tempo nos dois lados, frescor embaixo e âncora em cima.
-
-É o núcleo do E-mail Forense (Pilares B e D do whitepaper), extraído e nomeado para que possa ser entendido, atacado e reutilizado por conta própria. Não é uma invenção nova, e não é a solução completa para o e-mail. Os dois pontos importam, e esta especificação os declara com clareza.
-
-## 2. O que prova — e o que não prova
-
-**Prova:**
-
-- **Integridade do conteúdo.** Recalcula-se `H` a partir do conteúdo e compara-se com o `H` assinado: um único byte alterado em qualquer lugar faz falharem o hash, a assinatura e a prova de Merkle. A alteração é detectada, não impedida.
-- **Existência no máximo até a âncora.** A âncora prova que o hash existia **no máximo até** o momento da âncora `A`. Um momento de criação alegado `S` é consistente se `S ≤ A` e falso se `S > A`. Com o período de ancoragem de referência de 10 minutos e seis confirmações, a janela demonstrável é da ordem de uma a três horas — não o segundo exato, e não nada — e se alarga ainda mais sob congestionamento do mercado de taxas se o ancorador adiar em vez de pagar (ver WHITEPAPER.pt-BR.md §3.5 e ARCHITECTURE.md §5.7).
-- **Emissão dentro de uma janela estreita — só na forma de emissão do CronoHash (§8).** Quando um compromisso de frescor é incluído na emissão e a âncora vem dentro do intervalo máximo publicado `G_max`, prova-se que o conteúdo foi criado dentro do intervalo `[F, A]`, onde `F` é o tempo do bloco de frescor e `A` é o tempo da âncora. Isso é uma janela, não um segundo exato, e só vale se o emissor seguiu o protocolo de emissão no momento do envio. Sem frescor (§8), não há limite inferior: qualquer `S` anterior passa no teste `S ≤ A`.
-
-**Não prova:**
-
-- **Quem criou o conteúdo.** Um hash não traz autor. Qualquer pessoa pode calcular o hash de qualquer coisa. A autoria é outra camada (no E-mail Forense: a assinatura local do autor, Pilar A). Quando a folha ancorada vincula a assinatura (§3, passo 3), a âncora prova adicionalmente que a *assinatura* existia até o tempo `A` — o tempo da assinatura fica delimitado, ainda que a autoria em si continue vindo da assinatura, não do hash.
-- **Que o conteúdo foi entregue.** Existência não é comunicação. A entrega é outra camada (no E-mail Forense: o recibo de entrega assinado, Pilar C).
-- **Que o conteúdo é verdadeiro.** Uma afirmação falsa gera um hash tão válido quanto uma verdadeira.
-- **Que o conteúdo não foi alterado antes do hash.** O hash vincula o conteúdo como ele estava no momento do cálculo; nada diz sobre rascunhos anteriores, coação ou um dispositivo comprometido.
-- **O segundo exato da criação, mesmo na forma de emissão do CronoHash.** O §8 estreita a emissão para uma janela `[F, A]`, tipicamente de minutos a cerca de uma hora. Não prova um único segundo, e não prova que o conteúdo não existia antes de `F` em alguma outra forma sem âncora. “Insofismável” em sentido absoluto não é alegado aqui: a alegação é uma janela estreita e verificável publicamente, mais um custo alto de falsificação, não uma prova matemática de um instante.
-
-Um sistema que oferece só o Vínculo Hash-Tempo e diz resolver o e-mail está vendendo demais. Um sistema que resolve o e-mail sem ele não tem prova de tempo nenhuma.
-
-## 3. Como funciona
-
-```
-conteúdo → canonizar → [frescor B_F, §8, só na forma de emissão] → H = SHA-256(canônico || B_F || sal)
-H → árvore de Merkle (lote, período T) → raiz R
-R → blockchain pública externa (OP_RETURN / OpenTimestamps) → âncora A
-pacote = { conteúdo, sal, H, prova de Merkle, registro da âncora [, registro de frescor B_F, h_F] }
-```
-
-1. **Canonizar** o conteúdo numa forma de bytes determinística (ARCHITECTURE.md §2 para e-mail; qualquer outra aplicação define sua própria forma canônica antes do hash).
-2. **Calcular o hash** com um sal aleatório novo de 256 bits: `H = SHA-256(canônico || sal)`. O sal impede ataques de dicionário sobre conteúdos curtos e previsíveis. O sal não é secreto — ele viaja com o pacote. Na forma de emissão do CronoHash (§8), o hash do bloco de frescor `B_F` também entra no hash: `H = SHA-256(canônico || B_F || sal)`, de modo que o hash se compromete com o bloco de frescor tanto quanto com o conteúdo.
-3. **Agrupar** os hashes do período `T` (referência: 10 minutos) numa árvore de Merkle; calcular a raiz `R` (32 bytes). A raiz é um compromisso criptográfico com todos os hashes do lote: nenhum hash pode ser alterado, adicionado ou removido sem mudar `R`. Para conteúdo assinado, a folha é a **folha vinculada à assinatura** `SHA-256(H || sig)`, não o hash puro: a âncora precisa vincular o tempo da assinatura tanto quanto o do conteúdo, ou uma chave obtida depois poderia assinar um hash antigo ancorado e retrodatá-lo (ver ARCHITECTURE.md §5.1 e `docs/research/2026-12-09-round-03-signing-mechanism.md`).
-4. **Ancorar** `R` numa **blockchain pública externa** (obrigatório — ver §4). Só a raiz vai para a cadeia; nenhum conteúdo vai. Na forma de emissão, a âncora precisa vir após o bloco de frescor dentro do intervalo máximo publicado `G_max` (§8); caso contrário, o pacote só verifica como carimbo básico, não como emissão CronoHash.
-5. **Verificar**, offline, sem nenhum provedor: recalcular `H` a partir do conteúdo, checar `H → prova → R`, checar que `R` está no bloco declarado, checar que a cadeia é externa e pública, e checar a alegação de tempo `S ≤ A`. Na forma de emissão, verificar também o §8: que `B_F` é um hash de bloco real na altura `h_F` numa cadeia qualificada, que `h_A − h_F ≤ G_max`, e que o momento de emissão alegado `S` está em `[F, A]`.
-
-## 4. A regra obrigatória: a blockchain deve ser externa e pública
-
-O hash e o tempo devem ser guardados numa blockchain pública externa, independente de todas as partes que poderiam forjar o conteúdo. Uma cadeia só se qualifica se for pública, sem permissão exigida, append-only na prática, independente e durável (ARCHITECTURE.md §5.4). Uma cadeia privada ou permissionada operada pela parte interessada, ou o próprio log dela, **não conta**: é o suspeito testemunhando a si mesmo com outro nome. Pelo menos uma âncora precisa estar numa cadeia assim; uma segunda cadeia independente é recomendada para conteúdos de alto valor. Um verificador precisa checar a cadeia, não só a prova de Merkle — uma âncora numa cadeia operada por provedor falha na verificação mesmo com a prova válida.
-
-## 5. Trabalho anterior — esta camada não é nova
-
-O Vínculo Hash-Tempo, como primitiva, é tecnologia estabelecida, e este projeto não reivindica novidade por ele:
-
-- **Haber & Stornetta (1991)** — o trabalho original de carimbo de tempo: calcular o hash de um documento, encadeá-lo, publicar a cadeia para que o carimbo não possa ser retrodatado.
-- **RFC 3161 (2001)** — carimbo de tempo confiável por uma autoridade de carimbo. Externa, mas um único ponto de confiança — por isso este desenho prefere uma timechain distribuída a uma única autoridade.
-- **OpenTimestamps (2016)** — ancoragem de hashes na blockchain do Bitcoin via árvores de Merkle; a implementação de referência do passo 4 do §3.
-- **Certificate Transparency (RFC 6962)** — o modelo de log de transparência com árvore de Merkle que este desenho toma emprestado para a camada intermediária.
-
-O que *é* novo aqui não é a primitiva. É a aplicação: vincular essa primitiva à autoria e à entrega, e mapear o pacote resultante para as regras da prova (LEGAL.md §6), para que um tribunal possa tratar o pacote como prova, e não como curiosidade técnica. A forma de emissão do CronoHash (§8) acrescenta mais uma contribuição estreita por cima da primitiva: um compromisso de frescor mais um intervalo máximo de âncora publicado, que transforma uma prova unilateral de “existia até `A`” numa janela bilateral de emissão `[F, A]` para comunicações e registros. Essa janela é uma regra de protocolo, não uma nova função de hash, e é declarada como tal.
-
-## 6. Reutilização — a camada não é específica do e-mail
-
-O Vínculo Hash-Tempo funciona para qualquer conteúdo que possa ser hashed: um contrato, uma fotografia, um registro público, uma versão de código-fonte, um snapshot de um banco. Para reutilizá-lo, uma aplicação precisa só de três coisas:
-
-1. uma forma canônica para o seu conteúdo, definida antes do hash;
-2. um sal por item, guardado com o pacote;
-3. um ancorador que agrupe hashes e ancore raízes numa blockchain pública externa, devolvendo provas de Merkle. O ancorador é uma conveniência não confiável (§8.4): o emissor pode ancorar diretamente, e nenhuma alegação de tempo pode depender de confiar no ancorador.
-
-O E-mail Forense é a primeira aplicação da camada neste projeto. Outras da mesma família de ideias — por exemplo, snapshots ancorados no tempo dos passivos de um banco, ou carimbos de tempo para dados de oráculo — podem reutilizar a mesma camada e o mesmo código da prova de conceito, sem precisar argumentar a primitiva de novo.
-
-## 7. Implementação de referência
-
-`proof-of-concept/merkle_demo.py` implementa esta camada: hash com sal, assinatura do autor sobre o hash, folhas de Merkle vinculadas à assinatura, árvore de Merkle e prova de inclusão, âncora simulada em timechain com horário de bloco e cadeia, e verificação da cadeia completa, incluindo a checagem de cadeia externa e a alegação de tempo `S ≤ A`. Rode `python3 merkle_demo.py`; os 18 testes em `test_merkle_demo.py` cobrem a camada, incluindo rejeição de adulteração, refutação de alegação tardia, rejeição de âncora em cadeia de provedor e rejeição de assinatura feita após a ancoragem.
-
-Estado: a prova de conceito implementa só a forma básica (§§1–6). Ela **não** implementa ainda a forma de emissão do CronoHash (§8): sem compromisso de frescor, sem checagem de intervalo máximo, sem verificação da janela `[F, A]`. O §8 está especificado aqui; sua implementação e seus testes ainda precisam ser feitos, e nenhuma alegação sobre o §8 é sustentada pela PoC atual.
-
-## 8. Forma de emissão do CronoHash — vínculo bilateral de tempo, trustless
-
-Esta seção é a forma de emissão. Ela vale para comunicações e registros — e-mails, certidões, contratos emitidos num momento — em que a emissão é um ato, não um arquivo parado no disco. Ela não muda a forma básica; acrescenta um limite inferior a ela.
-
-### 8.1 O problema que ela ataca
-
-A forma básica prova só um limite superior: o conteúdo existia no máximo até `A`. Qualquer data alegada `S ≤ A` passa, então uma fabricação supostamente de 2010, com hash calculado e ancorado em 2026, é “consistente”. Um adversário que planeja com antecedência pode pré-ancorar uma fabricação. A forma de emissão existe para atacar exatamente isso: vincular a emissão a uma janela pública estreita, para que uma alegação retrodatada fora da janela falhe na verificação.
-
-### 8.2 Compromisso de frescor — o limite inferior
-
-No momento da emissão, antes de assinar, o emissor:
-
-1. lê o hash do cabeçalho do bloco mais recente `B_F`, na altura `h_F`, de uma cadeia pública externa qualificada (§4);
-2. inclui `B_F` no hash: `H = SHA-256(canônico || B_F || sal)`;
-3. assina `H`, de modo que a assinatura também se compromete com `B_F`.
-
-`B_F` era imprevisível antes de o bloco `h_F` existir. Um conteúdo cujo hash se compromete com `B_F` não pode ter sido criado antes de `h_F`, na forma que foi assinada. `F` é o tempo do bloco `h_F` (usar median-time-past / altura do bloco, não só o carimbo bruto escolhido pelo minerador; ver ARCHITECTURE.md §5.7).
-
-### 8.3 Intervalo máximo de âncora — a janela
-
-A altura do bloco da âncora `h_A` precisa satisfazer:
-
-```
-0 ≤ h_A − h_F ≤ G_max
-```
-
-`G_max` é um intervalo máximo publicado, por cadeia (referência: 6 blocos, cerca de 1 hora no Bitcoin). Ele precisa ser publicado com o pacote e fixado antes da emissão; emissor ou ancorador não podem alargá-lo depois.
-
-Se o intervalo for maior, ou `h_A < h_F`, o pacote **não** verifica como emissão CronoHash. Ele ainda pode verificar como carimbo básico (§2, `S ≤ A`), mas a alegação de janela de emissão é rejeitada. É isso que mata o ataque da alegação de 2010 ancorada em 2026: o intervalo é de anos, muito acima de `G_max`.
-
-A alegação verificada passa a ser, então:
-
-```
-momento de emissão S ∈ [F, A]
-```
-
-Uma janela, não um segundo exato. Janela de referência: minutos a cerca de uma hora, dependendo de `G_max`, do período de lote, das confirmações e da imprecisão do horário do bloco. O verificador precisa relatar a janela `[F, A]`, não um instante único.
-
-### 8.4 Trustless — obrigatório, não opcional
-
-O CronoHash precisa ser trustless no sentido de confiança minimizada. Nenhuma terceira parte confiável pode ser necessária para que a prova de tempo se sustente. Isso é um requisito, não uma preferência:
-
-- **Sem autoridade de carimbo (TSA).** Nenhuma autoridade RFC 3161, nenhum relógio central, nenhum carimbo de provedor é aceito como `F` ou `A`. `F` e `A` vêm só da própria cadeia pública.
-- **O frescor vem da cadeia, não do ancorador.** O emissor lê `B_F` diretamente dos cabeçalhos da cadeia (nó próprio, ou cabeçalhos verificáveis contra a cadeia). Um valor de frescor fornecido por um ancorador, um servidor ou qualquer intermediário é rejeitado, a menos que o verificador possa checá-lo contra a própria cadeia.
-- **A ancoragem é sem permissão.** Qualquer pessoa pode submeter a raiz à cadeia. Um ancorador é só uma conveniência para agrupar; ele não é confiável nem para o tempo nem para a inclusão. Ele não pode forjar um tempo: não pode inventar um `B_F` do futuro, e não pode retrodatá-lo num bloco de âncora.
-- **A verificação é offline e independente.** Um verificador precisa só do conteúdo, do pacote e dos cabeçalhos da cadeia. Não precisa de ancorador, de TSA, de provedor, nem de permissão.
-- **Omissão é falha de disponibilidade, não falsificação.** Um ancorador coagido ou com falha pode omitir um hash de um lote, e essa omissão é indetectável pelo verificador. Isso não permite forjar um tempo. O remédio não é confiança: o emissor pode reenviar, trocar de ancorador ou ancorar diretamente, e uma prova ausente é tratada como ausência de prova, nunca como prova de outro tempo.
-
-O que de confiança resta, declarado com honestidade: a durabilidade e a honestidade majoritária da cadeia qualificada, a correção dos cabeçalhos de bloco que o verificador checa, o dispositivo e a chave do emissor no momento da assinatura, e o emissor de fato seguir §8.2–§8.3 na emissão. “Trustless” aqui significa nenhuma autoridade, servidor ou provedor único em quem confiar para o tempo — não zero premissas.
-
-### 8.5 O que ele ainda não faz
-
-- Não prova o segundo exato da emissão.
-- Não prova que o conteúdo não existia antes de `F` em alguma outra forma sem assinatura e sem âncora. Prova que a forma assinada e comprometida com o frescor não existia antes de `F`.
-- Não impede um emissor que segue o protocolo no momento da emissão e mente no próprio conteúdo: uma afirmação falsa emitida dentro de `[F, A]` continua verificando como emitida dentro de `[F, A]`.
-- Não ajuda se o emissor não usar a forma de emissão. Um carimbo básico sem frescor não tem limite inferior, e um verificador precisa dizer isso.
+Se você chegou aqui por um link para a especificação antiga: siga o link normativo acima
+e, por favor, atualize o link.

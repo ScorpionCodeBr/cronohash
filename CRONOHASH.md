@@ -1,141 +1,41 @@
-# CronoHash — Hash-Time Binding
+# CronoHash — the specification moved (this copy was withdrawn)
 
-**Standalone discussion repo: `cronohash`. Português:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md)
+**Português:** [CRONOHASH.pt-BR.md](CRONOHASH.pt-BR.md)
 
-> This spec is the reusable layer of [Forensic Email](https://github.com/ScorpionCodeBr/forensic-email) (`HASH_TIME_BINDING.md`), copied here so the time-binding can be discussed on its own. Forensic Email remains the first application. Origin commit: `4d8a341`, Round 5, 2026-12-09.
+The normative specification is, and always was, in the main repository:
+**[`HASH_TIME_BINDING.md` in ScorpionCodeBr/forensic-email](https://github.com/ScorpionCodeBr/forensic-email/blob/main/HASH_TIME_BINDING.md)**
+(§8 for the issuance form), with `ARCHITECTURE.md` and the reference implementation
+beside it. In case of any divergence, that repository governs. For a current summary,
+see [README.md](README.md).
 
-> **Name — CronoHash.** *Crono* (time, from the timechain) + *Hash* (the content). CronoHash is the short, memorable name for this layer, in English and in Portuguese. Its full technical name remains **Hash-Time Binding / Vínculo Hash-Tempo**. Do not confuse it with a time-lock puzzle: a CronoHash does not delay opening, it binds a hash to a time.
+## Why the copy that lived here was withdrawn
 
-## 1. What it is
+This file used to hold a copy of the spec taken at Round 5 (2026-12-09) and left
+frozen while the main repository kept moving. An external audit found it contradicting
+the current specification in seven rules. Rather than re-synchronize a second copy —
+which would rot again the same way — the copy was removed, so that nobody copies stale
+rules into an implementation. The old text remains in this repository's git history,
+for traceability; it is history, not specification.
 
-**CronoHash (Hash-Time Binding)** is the named layer of this project that fuses two things into one proof:
+The seven contradictions, briefly:
 
-1. a **salted cryptographic hash** of a content, and
-2. a **public timechain anchor** of that hash.
+1. **"Trustless"** in the title and §8.4. The current spec rejects the word on purpose:
+   the design is trust-minimized, and the remaining assumptions are named.
+2. **Gap from zero**: `0 ≤ h_A − h_F ≤ G_max`. Current: `1 ≤ h_A − h_F ≤ G_max` — a
+   same-block anchor cannot be issued honestly.
+3. **Window of "minutes to about an hour."** Current reference: about one to two hours,
+   because `F` is median-time-past, which lags real time by roughly an hour.
+4. **A generic anchor time `A`.** Current: `A = MTP(h_A + K_A)`, reference `K_A` = 6,
+   plus a published width cap `W_max = 10800 + 600·gap` seconds.
+5. **"The salt stops dictionary attacks,"** unqualified. Refuted for a salt-holder
+   (adversarial review C3, measured): the salt is not secret, and short, predictable
+   content is recoverable by whoever holds it.
+6. **"§8 not yet implemented," with an old test count.** §8 has since been implemented
+   and tested in the main repository — in a regtest laboratory and on frozen real
+   headers, never anchored live. Counts belong there, not in a copy.
+7. **The old one-sided rule** ("false iff `S > A`"). Current: `S ≤ A` means only *not
+   contradicted*, and `S > A` against a raw miner-chosen stamp can false-reject an
+   honest claim.
 
-In its basic form it answers one question, and one question only: **did this exact content exist no later than this public time?**
-
-In its issuance form (§8, the CronoHash issuance window), it answers a stronger question for communications and records such as emails and certificates: **was this exact content issued inside this narrow public time window?** That stronger form is the point of the name: a CronoHash is not only a timestamped hash, it is a hash bound to time on both sides, freshness below and anchor above.
-
-It is the core of Forensic Email (Pillars B and D of the whitepaper), extracted and named so it can be understood, attacked, and reused on its own. It is *not* a new invention, and it is *not* the whole solution to email. Both points matter, and this spec states them plainly.
-
-## 2. What it proves — and what it does not
-
-**It proves:**
-
-- **Content integrity.** Recompute `H` from the content and compare it with the signed `H`: one changed byte anywhere makes the hash, the signature, and the Merkle proof all fail. The alteration is detected, not prevented.
-- **Existence no later than the anchor.** The anchor proves the hash existed **no later than** the anchor time `A`. A claimed creation time `S` is consistent iff `S ≤ A` and false iff `S > A`. With the reference 10-minute anchor period and six confirmations, the provable window is on the order of one to three hours — not the exact second, and not nothing — and it widens further under fee-market congestion if the anchorer defers rather than pays (see WHITEPAPER.md §3.5 and ARCHITECTURE.md §5.7).
-- **Issuance inside a narrow window — only in the CronoHash issuance form (§8).** When a freshness commitment is included at issuance and the anchor follows within the published maximum gap `G_max`, the content is proved to have been created inside the interval `[F, A]`, where `F` is the freshness block time and `A` is the anchor time. This is a window, not an exact second, and it holds only if the issuer followed the issuance protocol at the moment of sending. Without freshness (§8), there is no lower bound: any earlier `S` passes the `S ≤ A` test.
-
-**It does not prove:**
-
-- **Who created the content.** A hash has no author in it. Anyone can hash anything. Authorship is a separate layer (in Forensic Email: the local author signature, Pillar A). When the anchored leaf binds the signature (§3, step 3), the anchor additionally proves the *signature* existed no later than `A` — the signature's time is bounded, even though authorship itself still comes from the signature, not from the hash.
-- **That the content was delivered.** Existence is not communication. Delivery is a separate layer (in Forensic Email: the signed delivery receipt, Pillar C).
-- **That the content is true.** A false statement hashes just as cleanly as a true one.
-- **That the content was not altered before hashing.** The hash binds the content as it was at hashing time; it says nothing about earlier drafts, coercion, or a compromised device.
-- **The exact second of creation, even in the CronoHash issuance form.** §8 narrows issuance to a window `[F, A]`, typically minutes to about an hour. It does not prove a single second, and it does not prove the content did not exist before `F` in some other, unanchored form. "Insofismável" in the absolute sense is not claimed: the claim is a narrow, publicly checkable window plus a high cost of forgery, not a mathematical proof of an instant.
-
-A system that offers only Hash-Time Binding and claims to solve email is overselling. A system that solves email without it has no proof of time at all.
-
-## 3. How it works
-
-```
-content → canonicalize → [freshness B_F, §8, issuance form only] → H = SHA-256(canonical || B_F || salt)
-H → Merkle tree (batch, period T) → root R
-R → external public blockchain (OP_RETURN / OpenTimestamps) → anchor A
-bundle = { content, salt, H, Merkle proof, anchor record [, freshness record B_F, h_F] }
-```
-
-1. **Canonicalize** the content into a deterministic byte form (ARCHITECTURE.md §2 for email; any other application defines its own canonical form before hashing).
-2. **Hash** it with a fresh 256-bit random salt: `H = SHA-256(canonical || salt)`. The salt stops dictionary attacks on short, predictable contents. The salt is not secret — it travels with the bundle. In the CronoHash issuance form (§8), the freshness block hash `B_F` is also hashed in: `H = SHA-256(canonical || B_F || salt)`, so the hash commits to the freshness block as well as to the content.
-3. **Batch** the hashes of period `T` (reference: 10 minutes) into a Merkle tree; compute the root `R` (32 bytes). The root is a cryptographic commitment to every hash in the batch: no hash can be changed, added, or removed without changing `R`. For signed content, the leaf is the **signature-bound leaf** `SHA-256(H || sig)`, not the raw hash: the anchor must bind the signature's time as well as the content's, or a key obtained later could sign an old anchored hash and backdate the bundle (see ARCHITECTURE.md §5.1 and `docs/research/2026-12-09-round-03-signing-mechanism.md`).
-4. **Anchor** `R` on an **external public blockchain** (mandatory — see §4). Only the root goes on-chain; no content ever does. In the issuance form, the anchor must follow the freshness block within the published maximum gap `G_max` (§8); otherwise the bundle verifies only as a basic timestamp, not as a CronoHash issuance.
-5. **Verify**, offline, without any provider: recompute `H` from the content, check `H → proof → R`, check `R` is in the stated block, check the chain is external and public, and check the claimed time `S ≤ A`. In the issuance form, also verify §8: that `B_F` is a real block hash at height `h_F` on a qualifying chain, that `h_A − h_F ≤ G_max`, and that the claimed issuance time `S` lies in `[F, A]`.
-
-## 4. The mandatory rule: the blockchain must be external and public
-
-The hash and the time must be stored on an external public blockchain, independent of every party that could forge the content. A chain qualifies only if it is public, permissionless, append-only in practice, independent, and durable (ARCHITECTURE.md §5.4). A private or permissioned chain run by the interested party, or that party's own log, does **not** count: it is the suspect witnessing itself under another name. At least one anchor must be on such a chain; a second independent chain is recommended for high-value content. A verifier must check the chain, not just the Merkle proof — an anchor on a provider-operated chain fails verification even if the proof is valid.
-
-## 5. Prior art — this layer is not new
-
-Hash-Time Binding, as a primitive, is established technology, and this project claims no novelty for it:
-
-- **Haber & Stornetta (1991)** — the original timestamping work: hash a document, link it into a chain, publish the chain so the timestamp cannot be backdated.
-- **RFC 3161 (2001)** — trusted timestamping by a timestamp authority. External, but a single point of trust — which is why this design prefers a distributed timechain over a single authority.
-- **OpenTimestamps (2016)** — anchoring hashes in the Bitcoin blockchain via Merkle trees; the reference implementation of §3, step 4.
-- **Certificate Transparency (RFC 6962)** — the Merkle-tree transparency-log model this design borrows for the intermediate layer.
-
-What *is* new here is not the primitive. It is the application: binding this primitive to authorship and delivery, and mapping the resulting bundle onto the rules of evidence (LEGAL.md §6), so that a court can treat the bundle as proof rather than as a technical curiosity. The CronoHash issuance form (§8) adds one further, narrow contribution on top of the primitive: a freshness commitment plus a published maximum anchor gap, which turns a one-sided "existed by `A`" proof into a two-sided issuance window `[F, A]` for communications and records. That window is a protocol rule, not a new hash function, and it is stated as such.
-
-## 6. Reuse — the layer is not email-specific
-
-Hash-Time Binding works for any content that can be hashed: a contract, a photograph, a public record, a source-code release, a bank snapshot. To reuse it, an application needs only three things:
-
-1. a canonical form for its content, defined before hashing;
-2. a salt per item, stored with the bundle;
-3. an anchorer that batches hashes and anchors roots on an external public blockchain, returning Merkle proofs. The anchorer is an untrusted convenience (§8.4): the issuer may anchor directly, and no time claim may depend on trusting the anchorer.
-
-Forensic Email is the first application of the layer in this project. Others in the same family of ideas — for example, time-anchored snapshots of a bank's liabilities, or timestamps for oracle data — can reuse the same layer and the same proof-of-concept code, without re-arguing the primitive.
-
-## 7. Reference implementation
-
-`proof-of-concept/merkle_demo.py` implements this layer: salted hash, author signature over the hash, signature-bound Merkle leaves, Merkle tree and inclusion proof, simulated timechain anchor with block time and chain, and verification of the full chain including the external-chain check and the `S ≤ A` time claim. Run `python3 merkle_demo.py`; 18 tests in `test_merkle_demo.py` cover the layer, including tamper rejection, late-claim refutation, provider-chain rejection, and rejection of a signature made after anchoring.
-
-Status: the proof of concept implements the basic form (§§1–6) only. It does **not** yet implement the CronoHash issuance form (§8): no freshness commitment, no maximum-gap check, no `[F, A]` window verification. §8 is specified here; its implementation and tests are still to be done, and no claim about §8 is backed by the current PoC.
-
-## 8. CronoHash issuance form — bilateral time binding, trustless
-
-This section is the issuance form. It applies to communications and records — emails, certificates (certidões), contracts issued at a moment — where issuance is an act, not a static file sitting on disk. It does not change the basic form; it adds a lower bound to it.
-
-### 8.1 The problem it attacks
-
-The basic form proves only an upper bound: the content existed no later than `A`. Any claimed date `S ≤ A` passes, so a fabrication allegedly from 2010, hashed and anchored in 2026, is "consistent". A planned adversary can pre-anchor a fabrication. The issuance form exists to attack exactly that: to bind issuance to a narrow public window, so a backdated claim outside the window fails verification.
-
-### 8.2 Freshness commitment — the lower bound
-
-At the moment of issuance, before signing, the issuer:
-
-1. reads the latest block header hash `B_F` at height `h_F` from a qualifying external public chain (§4);
-2. includes `B_F` in the hash: `H = SHA-256(canonical || B_F || salt)`;
-3. signs `H`, so the signature also commits to `B_F`.
-
-`B_F` was unpredictable before block `h_F` existed. A content whose hash commits to `B_F` cannot have been created before `h_F`, in the form that was signed. `F` is the time of block `h_F` (use median-time-past / block height, not a raw miner-chosen timestamp alone; see ARCHITECTURE.md §5.7).
-
-### 8.3 Maximum anchor gap — the window
-
-The anchor block height `h_A` must satisfy:
-
-```
-0 ≤ h_A − h_F ≤ G_max
-```
-
-`G_max` is a published, per-chain maximum gap (reference: 6 blocks, about 1 hour on Bitcoin). It must be published with the bundle and fixed before issuance; an issuer or anchorer may not widen it after the fact.
-
-If the gap is larger, or `h_A < h_F`, the bundle does **not** verify as a CronoHash issuance. It may still verify as a basic timestamp (§2, `S ≤ A`), but the issuance-window claim is rejected. This is what kills the 2010-claim-anchored-in-2026 attack: the gap is years, far above `G_max`.
-
-The verified claim is then:
-
-```
-issuance time S ∈ [F, A]
-```
-
-A window, not an exact second. Reference window: minutes to about an hour, depending on `G_max`, batch period, confirmations, and block-time slop. The verifier must report the window `[F, A]`, not a single instant.
-
-### 8.4 Trustless — mandatory, not optional
-
-CronoHash must be trustless in the trust-minimized sense. No trusted third party may be needed for the time proof to hold. That is a requirement, not a preference:
-
-- **No timestamp authority (TSA).** No RFC 3161 authority, no central clock, no provider timestamp is accepted as `F` or `A`. `F` and `A` come only from the public chain itself.
-- **Freshness comes from the chain, not from the anchorer.** The issuer reads `B_F` directly from chain headers (own node, or headers verifiable against the chain). A freshness value supplied by an anchorer, a server, or any intermediary is rejected unless the verifier can check it against the chain itself.
-- **Anchoring is permissionless.** Anyone can submit the root to the chain. An anchorer is only a convenience for batching; it is untrusted for time and for inclusion. It cannot forge a time: it cannot invent a `B_F` from the future, and it cannot backdate an anchor block.
-- **Verification is offline and independent.** A verifier needs only the content, the bundle, and the chain headers. It needs no anchorer, no TSA, no provider, and no permission.
-- **Omission is a liveness failure, not a forgery.** A coerced or faulty anchorer can omit a hash from a batch, and that omission is undetectable by the verifier. That does not let it forge a time. The remedy is not trust: the issuer can re-submit, switch anchorers, or anchor directly, and a missing proof is treated as no proof, never as proof of a different time.
-
-What trust remains, stated honestly: the qualifying chain's durability and majority honesty, the correctness of block headers the verifier checks, the issuer's device and key at the moment of signing, and the issuer actually following §8.2–§8.3 at issuance. "Trustless" here means no single authority, server, or provider to trust for the time — not zero assumptions.
-
-### 8.5 What it still does not do
-
-- It does not prove the exact second of issuance.
-- It does not prove the content did not exist before `F` in some other, unsigned, unanchored form. It proves the signed, freshness-committed form did not exist before `F`.
-- It does not stop an issuer who follows the protocol at issuance time and lies in the content itself: a false statement issued inside `[F, A]` still verifies as issued inside `[F, A]`.
-- It does not help if the issuer does not use the issuance form at all. A basic timestamp without freshness has no lower bound, and a verifier must say so.
+If you arrived here from a link to the old spec: follow the normative link above, and
+please update the link.
