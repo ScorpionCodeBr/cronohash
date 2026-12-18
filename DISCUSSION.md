@@ -11,11 +11,13 @@ Nothing below is a promise or a roadmap. These are the honest limits of the proj
 phrased as the questions they actually are. There is today no adoption, no deployment,
 no anchor service, and no independent review of the code.
 
-## 1. A receipt, and a Full mode, in the production verifier
+## 1. A receipt, and a Full mode, beyond the laboratory
 
-What ships is Lite and Standard. The receipt composition exists in the demo code,
-coupled to the older FE3 form; neither issuance bundle carries a receipt field, and
-there is no Full verdict in the production verifier.
+Lite, Standard and Full now ship in the main repository: `cronohash-bundle/3` adds a
+server receipt to the production verifier, pins enforced in both directions, capped
+claimed time, non-delivery as its own attestation — in a regtest laboratory only, no
+client receipt, no reason code in the signed object, and a passing test as the ceiling
+(a pinned key signing "delivered" for mail nobody delivered passes every check).
 
 - What should a signed receipt attestation bind, and whose clock, if anyone's, should
   a verifier ever read? A receipt is an attestation, never observed delivery — how
@@ -27,7 +29,8 @@ there is no Full verdict in the production verifier.
 
 The two-sided window is exercised in a regtest laboratory and on frozen real headers.
 No §8 anchor transaction has ever been broadcast by this project; the live anchor
-observed so far is a pending OpenTimestamps promise for a test hash, which is one-sided.
+observed so far is an unsigned OpenTimestamps test leaf checked offline in a real
+Bitcoin block, one calendar of four, which is one-sided — not a signed anchor, not §8.
 
 - What would a credible first live issuance look like — which chain, whose headers,
   what fee and congestion behavior when a bundle is about to miss `G_max`?

@@ -99,9 +99,15 @@ types, and the MIME tree bound) inside the two-sided §8 window in
 `cronohash-bundle/2`, checked by the production verifier, and the Lite form above.
 That path is exercised in a **regtest laboratory and on frozen real headers; no §8
 anchor has ever been run live**. `cronohash-bundle/1` remains FE3, with attachment
-names and types unbound. There is no receipt/Full verdict in the production verifier
-today, **no adoption, no deployment, no anchor service, and no independent review
-of the code** — the tests were written by the same project that wrote the code. A
+names and types unbound. The server receipt and Full do exist in the production
+verifier (`cronohash-bundle/3`), in that regtest laboratory only — a signed
+attestation of whoever held the pinned key, never delivery observed or reading, and
+no client receipt yet. The one live anchor observed is an **unsigned** OpenTimestamps
+test leaf checked offline in a real Bitcoin block, one calendar of four: not a signed
+anchor, not §8. There is a Portuguese-first local app, no Windows installer, real-world
+mail diversity is unmeasured, and **no adoption, no deployment, no anchor service, and
+no independent review of the code** — the tests, and an internal adversarial audit that
+closed six real holes, were written by the same project that wrote the code. A
 chain the project mines itself proves the code path, not resistance to anyone else's
 reorganization.
 

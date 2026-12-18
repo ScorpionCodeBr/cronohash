@@ -104,9 +104,16 @@ e a árvore MIME vinculados) dentro da janela bilateral do §8 no `cronohash-bun
 conferido pelo verificador de produção, e a forma Lite acima. Esse caminho é exercitado
 num **laboratório regtest e sobre cabeçalhos reais congelados; nenhuma âncora do §8 já
 foi executada ao vivo**. O `cronohash-bundle/1` continua FE3, com nomes e tipos de anexo
-não vinculados. Não há hoje veredito de recibo/Full no verificador de produção, **não há
-adoção, nem implantação, nem serviço de ancoragem, nem revisão independente do código** —
-os testes foram escritos pelo mesmo projeto que escreveu o código. Uma cadeia que o
+não vinculados. O recibo de servidor e o Completo existem no verificador de produção
+(`cronohash-bundle/3`), só nesse laboratório regtest — atestação assinada de quem detinha
+a chave fixada, nunca entrega observada nem leitura, e ainda sem recibo de cliente. A
+única âncora ao vivo observada é uma folha de teste OpenTimestamps **não assinada**,
+conferida offline num bloco Bitcoin real, um calendário de quatro: não é âncora assinada,
+não é §8. Há um app local em português primeiro, sem instalador Windows, a diversidade
+real de e-mails está não medida, e **não há adoção, nem implantação, nem serviço de
+ancoragem, nem revisão independente do código** — os testes, e uma auditoria interna
+adversarial que fechou seis furos reais, foram escritos pelo mesmo projeto que escreveu
+o código. Uma cadeia que o
 próprio projeto minera prova o caminho do código, não resistência à reorganização de
 ninguém.
 
