@@ -104,8 +104,11 @@ verifier (`cronohash-bundle/3`), in that regtest laboratory only — a signed
 attestation of whoever held the pinned key, never delivery observed or reading, and
 no client receipt yet. The one live anchor observed is an **unsigned** OpenTimestamps
 test leaf checked offline in a real Bitcoin block, one calendar of four: not a signed
-anchor, not §8. There is a Portuguese-first local app, no Windows installer, real-world
-mail diversity is unmeasured, and **no adoption, no deployment, no anchor service, and
+anchor, not §8. There is a Portuguese-first local app and an unsigned Windows 11
+installer, tested as a user under Wine in Windows 11 mode; real Windows 11 has not yet
+been retested by the author, and that retest is the final proof. The download, its SHA-256 and the SmartScreen note live in the [main repository](https://github.com/ScorpionCodeBr/forensic-email#download-for-windows). Mail diversity has been
+measured only on a synthetic corpus — which measures the shapes it was told about, not
+a percentage of real-world mail — and **no adoption, no deployment, no anchor service, and
 no independent review of the code** — the tests, and an internal adversarial audit that
 closed six real holes, were written by the same project that wrote the code. A
 chain the project mines itself proves the code path, not resistance to anyone else's

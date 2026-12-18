@@ -109,8 +109,11 @@ não vinculados. O recibo de servidor e o Completo existem no verificador de pro
 a chave fixada, nunca entrega observada nem leitura, e ainda sem recibo de cliente. A
 única âncora ao vivo observada é uma folha de teste OpenTimestamps **não assinada**,
 conferida offline num bloco Bitcoin real, um calendário de quatro: não é âncora assinada,
-não é §8. Há um app local em português primeiro, sem instalador Windows, a diversidade
-real de e-mails está não medida, e **não há adoção, nem implantação, nem serviço de
+não é §8. Há um app local em português primeiro e um instalador Windows 11 sem
+assinatura digital, testado como usuário no Wine em modo Windows 11; o Windows 11 real
+ainda não foi retestado pelo autor, e esse reteste é a prova final. O download, o SHA-256 e a nota do SmartScreen moram no [repositório principal](https://github.com/ScorpionCodeBr/forensic-email/blob/main/README.pt-BR.md#baixar-para-windows). A diversidade de
+e-mails foi medida só num corpus sintético — que mede as formas que lhe foram ditas,
+não um percentual do e-mail real — e **não há adoção, nem implantação, nem serviço de
 ancoragem, nem revisão independente do código** — os testes, e uma auditoria interna
 adversarial que fechou seis furos reais, foram escritos pelo mesmo projeto que escreveu
 o código. Uma cadeia que o
