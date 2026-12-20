@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cronohash-spec"
+version = "0.2.0"
+description = "CronoHash — bilingual cryptographic time-anchoring specification and integrity validator."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+py-modules = []
