@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CronoHash — Bilateral Hash-Time Window Verifier</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --ink:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; --border:#334155; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    main { max-width:840px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    h1 { margin:0 0 0.5rem; font-size:1.85rem; }
+    p.sub { color:var(--muted); margin:0 0 1.5rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; }
+    label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:0.25rem; margin-top:0.75rem; }
+    input, textarea { width:100%; padding:0.55rem 0.7rem; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.85rem; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+    @media (max-width:600px){ .row { grid-template-columns:1fr; } }
+    .btns { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; }
+    button { border:1px solid var(--border); background:var(--bg); color:var(--ink); padding:0.5rem 0.9rem; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.84rem; }
+    button.primary { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+    .out { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.86rem; word-break:break-all; padding:0.9rem; border-radius:8px; background:var(--bg); border:1px solid var(--border); margin-top:0.75rem; }
+    .ok { color:var(--ok); }
+    .err { color:var(--err); }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CronoHash — Bilateral Temporal-Window Verifier</h1>
+    <p class="sub">Freshness below, anchor above — a provable window, not a trusted clock. Computes domain-separated <code>CRONOHASH_WINDOW_V1</code> SHA-256 commitments directly in your browser using Web Crypto (zero servers).</p>
+
+    <section class="card">
+      <div class="btns" style="margin-top:0">
+        <button type="button" id="preset-valid">Load Valid Vector</button>
+        <button type="button" id="preset-invalid">Load Inverted (Invalid) Vector</button>
+      </div>
+
+      <label for="payload">Payload (UTF-8)</label>
+      <textarea id="payload" rows="2"></textarea>
+
+      <label for="salt">Salt (hex)</label>
+      <input id="salt" type="text" />
+
+      <div class="row">
+        <div>
+          <label for="fh">Freshness Block Height (lower bound)</label>
+          <input id="fh" type="number" />
+        </div>
+        <div>
+          <label for="ah">Anchor Block Height (upper bound)</label>
+          <input id="ah" type="number" />
+        </div>
+      </div>
+
+      <label for="fhash">Freshness Block Hash</label>
+      <input id="fhash" type="text" />
+
+      <label for="ahash">Anchor Block Hash</label>
+      <input id="ahash" type="text" />
+
+      <div class="btns">
+        <button type="button" class="primary" id="btn-compute">Compute &amp; Verify Window</button>
+      </div>
+
+      <div id="result" class="out">Ready.</div>
+    </section>
+
+    <p style="font-size:0.85rem;color:var(--muted)">
+      Specification &amp; conformance vectors: <a href="https://github.com/ScorpionCodeBr/cronohash" target="_blank" rel="noopener noreferrer">ScorpionCodeBr/cronohash</a> · Normative implementation: <a href="https://github.com/ScorpionCodeBr/forensic-email" target="_blank" rel="noopener noreferrer">ScorpionCodeBr/forensic-email</a>
+    </p>
+  </main>
+
+  <script>
+    const VECTORS = {
+      valid: {
+        payload: "ScorpionCodeBr CronoHash reference record #1",
+        salt: "00112233445566778899aabbccddeeff",
+        fh: 870000,
+        fhash: "00000000000000000001a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7",
+        ah: 870006,
+        ahash: "00000000000000000002f6e5d4c3b2a190817263544536271809f0e1d2c3b4a5"
+      },
+      invalid: {
+        payload: "Inverted temporal window must be rejected",
+        salt: "ffeeddccbbaa99887766554433221100",
+        fh: 870010,
+        fhash: "00000000000000000001a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7",
+        ah: 870005,
+        ahash: "00000000000000000002f6e5d4c3b2a190817263544536271809f0e1d2c3b4a5"
+      }
+    };
+
+    function loadPreset(v) {
+      document.getElementById("payload").value = v.payload;
+      document.getElementById("salt").value = v.salt;
+      document.getElementById("fh").value = v.fh;
+      document.getElementById("fhash").value = v.fhash;
+      document.getElementById("ah").value = v.ah;
+      document.getElementById("ahash").value = v.ahash;
+      compute();
+    }
+
+    async function compute() {
+      const out = document.getElementById("result");
+      const fh = Number(document.getElementById("fh").value);
+      const ah = Number(document.getElementById("ah").value);
+      if (!Number.isInteger(fh) || !Number.isInteger(ah) || ah < fh) {
+        out.innerHTML = `<span class="err">REJECTED:</span> anchor_height (${ah}) must be >= freshness_height (${fh}).`;
+        return;
+      }
+      const fields = [
+        document.getElementById("payload").value,
+        document.getElementById("salt").value.trim(),
+        String(fh),
+        document.getElementById("fhash").value.trim(),
+        String(ah),
+        document.getElementById("ahash").value.trim()
+      ];
+      const framed = "CRONOHASH_WINDOW_V1|" + fields.map(f => `${f.length}:${f}`).join("|");
+      const bytes = new TextEncoder().encode(framed);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      out.innerHTML = `<span class="ok">VALID WINDOW [${fh} .. ${ah}] (${ah - fh} blocks)</span><br/>Commitment SHA-256: <strong>${hex}</strong>`;
+    }
+
+    document.getElementById("preset-valid").addEventListener("click", () => loadPreset(VECTORS.valid));
+    document.getElementById("preset-invalid").addEventListener("click", () => loadPreset(VECTORS.invalid));
+    document.getElementById("btn-compute").addEventListener("click", compute);
+    loadPreset(VECTORS.valid);
+  </script>
+</body>
+</html>
