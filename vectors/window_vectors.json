@@ -1,0 +1,26 @@
+{
+  "schema": "cronohash-window-vectors-v1",
+  "domain_tag": "CRONOHASH_WINDOW_V1",
+  "vectors": [
+    {
+      "id": "valid-basic-window",
+      "payload_utf8": "ScorpionCodeBr CronoHash reference record #1",
+      "salt_hex": "00112233445566778899aabbccddeeff",
+      "freshness_height": 870000,
+      "freshness_block_hash": "00000000000000000001a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7",
+      "anchor_height": 870006,
+      "anchor_block_hash": "00000000000000000002f6e5d4c3b2a190817263544536271809f0e1d2c3b4a5",
+      "expected_valid": true
+    },
+    {
+      "id": "invalid-inverted-window",
+      "payload_utf8": "Inverted temporal window must be rejected",
+      "salt_hex": "ffeeddccbbaa99887766554433221100",
+      "freshness_height": 870010,
+      "freshness_block_hash": "00000000000000000001a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7",
+      "anchor_height": 870005,
+      "anchor_block_hash": "00000000000000000002f6e5d4c3b2a190817263544536271809f0e1d2c3b4a5",
+      "expected_valid": false
+    }
+  ]
+}
